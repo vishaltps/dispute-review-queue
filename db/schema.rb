@@ -10,9 +10,21 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_01_31_102248) do
+ActiveRecord::Schema[8.1].define(version: 2026_01_31_102353) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "case_actions", force: :cascade do |t|
+    t.string "action", null: false
+    t.string "actor", null: false
+    t.datetime "created_at", null: false
+    t.jsonb "details", default: {}
+    t.bigint "dispute_id", null: false
+    t.text "note"
+    t.datetime "updated_at", null: false
+    t.index ["dispute_id", "created_at"], name: "index_case_actions_on_dispute_id_and_created_at"
+    t.index ["dispute_id"], name: "index_case_actions_on_dispute_id"
+  end
 
   create_table "charges", force: :cascade do |t|
     t.integer "amount_cents", null: false
@@ -41,5 +53,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_31_102248) do
     t.index ["status"], name: "index_disputes_on_status"
   end
 
+  add_foreign_key "case_actions", "disputes"
   add_foreign_key "disputes", "charges"
 end
