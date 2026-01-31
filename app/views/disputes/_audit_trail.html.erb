@@ -1,0 +1,38 @@
+<div class="bg-white shadow rounded-lg p-6">
+  <h2 class="text-lg font-semibold text-gray-900 mb-4">Audit Trail</h2>
+
+  <% if case_actions.any? %>
+    <div class="flow-root">
+      <ul class="-mb-8">
+        <% case_actions.each_with_index do |action, index| %>
+          <li>
+            <div class="relative pb-8">
+              <% unless index == case_actions.length - 1 %>
+                <span class="absolute left-3 top-5 -ml-px h-full w-0.5 bg-gray-200"></span>
+              <% end %>
+              <div class="relative flex items-start space-x-3">
+                <div class="relative">
+                  <span class="h-6 w-6 rounded-full bg-gray-400 flex items-center justify-center">
+                    <span class="text-white text-xs font-bold"><%= action.actor.first.upcase %></span>
+                  </span>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="text-sm">
+                    <span class="font-medium text-gray-900"><%= action.actor %></span>
+                    <span class="text-gray-500"><%= action.action.titleize %></span>
+                  </div>
+                  <% if action.note.present? %>
+                    <p class="mt-0.5 text-sm text-gray-600"><%= action.note %></p>
+                  <% end %>
+                  <p class="mt-0.5 text-xs text-gray-400"><%= action.created_at.strftime("%b %d, %Y %H:%M") %></p>
+                </div>
+              </div>
+            </div>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+  <% else %>
+    <p class="text-sm text-gray-500">No actions recorded yet.</p>
+  <% end %>
+</div>

@@ -1,0 +1,39 @@
+<div class="bg-white shadow rounded-lg p-6">
+  <div class="flex items-center justify-between mb-4">
+    <h2 class="text-lg font-semibold text-gray-900">Evidence</h2>
+    <% if Current.user&.can_manage_disputes? && !dispute.won? && !dispute.lost? %>
+      <%= link_to "Add Evidence", new_dispute_evidence_path(dispute), class: "text-sm text-indigo-600 hover:text-indigo-900 font-medium" %>
+    <% end %>
+  </div>
+
+  <% if evidences.any? %>
+    <div class="space-y-4">
+      <% evidences.each do |evidence| %>
+        <div class="border border-gray-200 rounded-md p-4">
+          <div class="flex items-center justify-between mb-2">
+            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium <%= evidence.kind == 'text_note' ? 'bg-blue-100 text-blue-800' : 'bg-green-100 text-green-800' %>">
+              <%= evidence.kind.titleize %>
+            </span>
+            <span class="text-xs text-gray-400"><%= evidence.created_at.strftime("%b %d, %Y %H:%M") %></span>
+          </div>
+
+          <% if evidence.kind == "text_note" && evidence.metadata["content"].present? %>
+            <p class="text-sm text-gray-700"><%= evidence.metadata["content"] %></p>
+          <% end %>
+
+          <% if evidence.kind == "file_upload" && evidence.file.attached? %>
+            <div class="flex items-center gap-2">
+              <svg class="h-4 w-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
+              </svg>
+              <%= link_to evidence.file.filename, rails_blob_path(evidence.file, disposition: "attachment"), class: "text-sm text-indigo-600 hover:text-indigo-900" %>
+              <span class="text-xs text-gray-400">(<%= number_to_human_size(evidence.file.byte_size) %>)</span>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <p class="text-sm text-gray-500">No evidence attached yet.</p>
+  <% end %>
+</div>

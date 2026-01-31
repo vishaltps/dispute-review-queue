@@ -1,0 +1,49 @@
+<div class="bg-white shadow rounded-lg p-6">
+  <h2 class="text-lg font-semibold text-gray-900 mb-4">Actions</h2>
+
+  <div class="space-y-3">
+    <% if dispute.may_request_evidence? %>
+      <%= form_with url: transition_dispute_path(dispute), method: :patch, class: "flex items-center gap-2" do |f| %>
+        <%= f.hidden_field :event, value: "request_evidence" %>
+        <%= f.submit "Request Evidence", class: "px-4 py-2 bg-yellow-500 text-white text-sm font-medium rounded-md hover:bg-yellow-600 cursor-pointer" %>
+      <% end %>
+    <% end %>
+
+    <% if dispute.may_submit_evidence? %>
+      <%= form_with url: transition_dispute_path(dispute), method: :patch, class: "flex items-center gap-2" do |f| %>
+        <%= f.hidden_field :event, value: "submit_evidence" %>
+        <%= f.submit "Submit Evidence", class: "px-4 py-2 bg-purple-500 text-white text-sm font-medium rounded-md hover:bg-purple-600 cursor-pointer" %>
+      <% end %>
+    <% end %>
+
+    <% if dispute.may_win? %>
+      <%= form_with url: transition_dispute_path(dispute), method: :patch, class: "flex items-center gap-2" do |f| %>
+        <%= f.hidden_field :event, value: "win" %>
+        <%= f.submit "Mark as Won", class: "px-4 py-2 bg-green-500 text-white text-sm font-medium rounded-md hover:bg-green-600 cursor-pointer" %>
+      <% end %>
+    <% end %>
+
+    <% if dispute.may_lose? %>
+      <%= form_with url: transition_dispute_path(dispute), method: :patch, class: "flex items-center gap-2" do |f| %>
+        <%= f.hidden_field :event, value: "lose" %>
+        <%= f.submit "Mark as Lost", class: "px-4 py-2 bg-red-500 text-white text-sm font-medium rounded-md hover:bg-red-600 cursor-pointer" %>
+      <% end %>
+    <% end %>
+
+    <% if dispute.may_reopen? %>
+      <%= form_with url: transition_dispute_path(dispute), method: :patch, class: "space-y-2" do |f| %>
+        <%= f.hidden_field :event, value: "reopen" %>
+        <div>
+          <%= f.text_area :note, placeholder: "Justification for reopening (required)", rows: 2,
+            required: true,
+            class: "w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm" %>
+        </div>
+        <%= f.submit "Reopen Dispute", class: "px-4 py-2 bg-gray-600 text-white text-sm font-medium rounded-md hover:bg-gray-700 cursor-pointer" %>
+      <% end %>
+    <% end %>
+
+    <% unless dispute.may_request_evidence? || dispute.may_submit_evidence? || dispute.may_win? || dispute.may_lose? || dispute.may_reopen? %>
+      <p class="text-sm text-gray-500">No transitions available for current state.</p>
+    <% end %>
+  </div>
+</div>

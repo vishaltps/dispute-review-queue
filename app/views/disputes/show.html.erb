@@ -1,0 +1,66 @@
+<% content_for(:title) { "Dispute #{@dispute.external_id}" } %>
+
+<div class="w-full">
+  <div class="mb-6">
+    <%= link_to "← Back to Queue", disputes_path, class: "text-sm text-indigo-600 hover:text-indigo-900" %>
+  </div>
+
+  <% if flash[:notice] %>
+    <div class="mb-4 p-4 bg-green-50 border border-green-200 rounded-md">
+      <p class="text-sm text-green-800"><%= flash[:notice] %></p>
+    </div>
+  <% end %>
+  <% if flash[:alert] %>
+    <div class="mb-4 p-4 bg-red-50 border border-red-200 rounded-md">
+      <p class="text-sm text-red-800"><%= flash[:alert] %></p>
+    </div>
+  <% end %>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <%# Main Details %>
+    <div class="lg:col-span-2 space-y-6">
+      <div class="bg-white shadow rounded-lg p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h1 class="text-xl font-bold text-gray-900">Dispute <%= @dispute.external_id %></h1>
+          <%= render partial: "disputes/status_badge", locals: { status: @dispute.status } %>
+        </div>
+
+        <dl class="grid grid-cols-2 gap-4">
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Amount</dt>
+            <dd class="mt-1 text-lg font-semibold text-gray-900"><%= number_to_currency(@dispute.amount_dollars) %> <%= @dispute.currency.upcase %></dd>
+          </div>
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Charge</dt>
+            <dd class="mt-1 text-sm text-gray-900"><%= @dispute.charge.external_id %></dd>
+          </div>
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Opened</dt>
+            <dd class="mt-1 text-sm text-gray-900"><%= @dispute.opened_at&.strftime("%b %d, %Y at %H:%M %Z") || "—" %></dd>
+          </div>
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Closed</dt>
+            <dd class="mt-1 text-sm text-gray-900"><%= @dispute.closed_at&.strftime("%b %d, %Y at %H:%M %Z") || "—" %></dd>
+          </div>
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Time in Current State</dt>
+            <dd class="mt-1 text-sm text-gray-900"><%= time_ago_in_words(@dispute.updated_at) %></dd>
+          </div>
+        </dl>
+      </div>
+
+      <%# State Transitions %>
+      <% if Current.user&.can_manage_disputes? %>
+        <%= render partial: "disputes/state_transition_form", locals: { dispute: @dispute } %>
+      <% end %>
+
+      <%# Evidence %>
+      <%= render partial: "disputes/evidence_list", locals: { evidences: @evidences, dispute: @dispute } %>
+    </div>
+
+    <%# Sidebar: Audit Trail %>
+    <div>
+      <%= render partial: "disputes/audit_trail", locals: { case_actions: @case_actions } %>
+    </div>
+  </div>
+</div>
