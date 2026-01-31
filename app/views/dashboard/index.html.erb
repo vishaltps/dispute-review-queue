@@ -1,0 +1,61 @@
+<% content_for(:title) { "Dashboard" } %>
+
+<div class="w-full">
+  <h1 class="text-2xl font-bold text-gray-900 mb-6">Dashboard</h1>
+
+  <%# Summary Cards %>
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+    <div class="bg-white shadow rounded-lg p-6">
+      <dt class="text-sm font-medium text-gray-500">Total Disputes</dt>
+      <dd class="mt-2 text-3xl font-bold text-gray-900"><%= @total_disputes %></dd>
+    </div>
+    <div class="bg-white shadow rounded-lg p-6">
+      <dt class="text-sm font-medium text-gray-500">Active Disputes</dt>
+      <dd class="mt-2 text-3xl font-bold text-indigo-600"><%= @open_disputes %></dd>
+    </div>
+    <div class="bg-white shadow rounded-lg p-6">
+      <dt class="text-sm font-medium text-gray-500">Resolved</dt>
+      <dd class="mt-2 text-3xl font-bold text-green-600"><%= @total_disputes - @open_disputes %></dd>
+    </div>
+  </div>
+
+  <%# Status Breakdown %>
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+    <div class="bg-white shadow rounded-lg p-6">
+      <h2 class="text-lg font-semibold text-gray-900 mb-4">Disputes by Status</h2>
+      <div class="space-y-3">
+        <% Dispute.aasm.states.map(&:name).each do |status| %>
+          <% count = @status_counts[status.to_s] || 0 %>
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <%= render partial: "disputes/status_badge", locals: { status: status } %>
+            </div>
+            <span class="text-sm font-medium text-gray-900"><%= count %></span>
+          </div>
+        <% end %>
+      </div>
+    </div>
+
+    <div class="bg-white shadow rounded-lg p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg font-semibold text-gray-900">Recent Disputes</h2>
+        <%= link_to "View all →", disputes_path, class: "text-sm text-indigo-600 hover:text-indigo-900" %>
+      </div>
+      <% if @recent_disputes.any? %>
+        <div class="space-y-3">
+          <% @recent_disputes.each do |dispute| %>
+            <div class="flex items-center justify-between py-2 border-b border-gray-100 last:border-0">
+              <div>
+                <%= link_to dispute.external_id, dispute_path(dispute), class: "text-sm font-medium text-indigo-600 hover:text-indigo-900" %>
+                <p class="text-xs text-gray-500"><%= number_to_currency(dispute.amount_dollars) %></p>
+              </div>
+              <%= render partial: "disputes/status_badge", locals: { status: dispute.status } %>
+            </div>
+          <% end %>
+        </div>
+      <% else %>
+        <p class="text-sm text-gray-500">No disputes yet.</p>
+      <% end %>
+    </div>
+  </div>
+</div>

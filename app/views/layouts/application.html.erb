@@ -23,8 +23,31 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <body>
-    <main class="container mx-auto mt-28 px-5 flex">
+  <body class="bg-gray-50 min-h-screen">
+    <% if authenticated? %>
+      <nav class="bg-white shadow-sm border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="flex justify-between h-14">
+            <div class="flex items-center gap-6">
+              <%= link_to "Dispute Queue", root_path, class: "text-lg font-bold text-gray-900" %>
+              <div class="flex items-center gap-4">
+                <%= link_to "Dashboard", root_path, class: "text-sm font-medium #{request.path == '/' ? 'text-indigo-600' : 'text-gray-500 hover:text-gray-700'}" %>
+                <%= link_to "Disputes", disputes_path, class: "text-sm font-medium #{request.path.start_with?('/disputes') ? 'text-indigo-600' : 'text-gray-500 hover:text-gray-700'}" %>
+              </div>
+            </div>
+            <div class="flex items-center gap-4">
+              <span class="text-sm text-gray-500"><%= Current.user&.email_address %></span>
+              <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-800">
+                <%= Current.user&.role&.titleize %>
+              </span>
+              <%= button_to "Sign out", session_path, method: :delete, class: "text-sm text-gray-500 hover:text-gray-700 cursor-pointer" %>
+            </div>
+          </div>
+        </div>
+      </nav>
+    <% end %>
+
+    <main class="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
       <%= yield %>
     </main>
   </body>
