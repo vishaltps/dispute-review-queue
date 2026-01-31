@@ -6,6 +6,11 @@ Rails.application.routes.draw do
     resources :disputes, only: [:create]
   end
 
+  scope :reports, controller: :reports, as: :reports do
+    get :daily_volume
+    get :time_to_decision
+  end
+
   resources :disputes, only: [:index, :show] do
     member do
       patch :transition
