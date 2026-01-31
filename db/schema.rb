@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_01_31_102134) do
+ActiveRecord::Schema[8.1].define(version: 2026_01_31_102248) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -22,4 +22,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_31_102134) do
     t.datetime "updated_at", null: false
     t.index ["external_id"], name: "index_charges_on_external_id", unique: true
   end
+
+  create_table "disputes", force: :cascade do |t|
+    t.integer "amount_cents", null: false
+    t.bigint "charge_id", null: false
+    t.datetime "closed_at"
+    t.datetime "created_at", null: false
+    t.string "currency", default: "usd", null: false
+    t.string "external_id", null: false
+    t.jsonb "external_payload", default: {}
+    t.datetime "opened_at"
+    t.string "status", default: "open", null: false
+    t.datetime "updated_at", null: false
+    t.index ["charge_id"], name: "index_disputes_on_charge_id"
+    t.index ["closed_at"], name: "index_disputes_on_closed_at"
+    t.index ["external_id"], name: "index_disputes_on_external_id", unique: true
+    t.index ["opened_at"], name: "index_disputes_on_opened_at"
+    t.index ["status"], name: "index_disputes_on_status"
+  end
+
+  add_foreign_key "disputes", "charges"
 end
