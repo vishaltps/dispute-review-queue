@@ -2,6 +2,23 @@
 
 A Rails 8 application implementing a miniature dispute management flow for payment-like records. Ingests webhook events for disputes on charges, maintains a review queue with a state machine and audit trail, provides an admin UI to triage and transition disputes, and produces two reporting pages exercising money math and time-zone boundaries.
 
+## Screenshots
+
+### Dashboard
+![Dashboard](docs/screenshots/dashboard.png)
+
+### Dispute Queue
+![Dispute Queue](docs/screenshots/dispute-queue.png)
+
+### Dispute Detail
+![Dispute Detail](docs/screenshots/dispute-detail.png)
+
+### Reports — Daily Volume
+![Daily Volume Report](docs/screenshots/report-daily-volume.png)
+
+### Reports — Time to Decision
+![Time to Decision Report](docs/screenshots/report-time-to-decision.png)
+
 ## Tech Stack
 
 | Component | Choice | Why |

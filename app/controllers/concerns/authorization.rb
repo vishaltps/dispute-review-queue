@@ -5,9 +5,14 @@ module Authorization
 
   included do
     rescue_from NotAuthorizedError, with: :handle_unauthorized
+    helper_method :policy
   end
 
   private
+
+  def policy(record = nil)
+    DisputePolicy.new(Current.user, record)
+  end
 
   def require_role(*roles)
     return if roles.map(&:to_s).include?(Current.user&.role)

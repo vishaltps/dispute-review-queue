@@ -3,8 +3,7 @@ class DisputesController < ApplicationController
   before_action :require_manage_disputes, only: [:transition]
 
   def index
-    @disputes = Dispute.includes(:charge).order(opened_at: :desc)
-    @disputes = @disputes.where(status: params[:status]) if params[:status].present?
+    @disputes = Disputes::ListQuery.new(status: params[:status]).call
   end
 
   def show
@@ -13,21 +12,17 @@ class DisputesController < ApplicationController
   end
 
   def transition
-    event = params[:event].to_sym
-    from_status = @dispute.status
+    result = Disputes::TransitionService.new(
+      @dispute,
+      event: params[:event],
+      actor: Current.user.email_address,
+      note: params[:note]
+    ).call
 
-    if @dispute.aasm.may_fire_event?(event)
-      @dispute.aasm.fire!(event)
-      CaseAction.create!(
-        dispute: @dispute,
-        actor: Current.user.email_address,
-        action: "transition_#{event}",
-        note: params[:note],
-        details: { from: from_status, to: @dispute.status }
-      )
-      redirect_to @dispute, notice: "Dispute transitioned to #{@dispute.status}"
+    if result.success?
+      redirect_to @dispute, notice: result.message
     else
-      redirect_to @dispute, alert: "Cannot perform that transition"
+      redirect_to @dispute, alert: result.message
     end
   end
 

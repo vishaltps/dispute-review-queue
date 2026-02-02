@@ -1,18 +1,64 @@
 <% content_for(:title) { "Time to Decision" } %>
 
 <div class="w-full">
-  <div class="flex items-center justify-between mb-6">
-    <h1 class="text-2xl font-bold text-gray-900">Time to Decision</h1>
-    <div class="flex gap-2">
+  <div class="mb-6">
+    <h1 class="text-2xl font-bold text-gray-900">Reports</h1>
+    <p class="mt-1 text-sm text-gray-500">Dispute analytics and resolution performance</p>
+  </div>
+
+  <%# Tab Navigation %>
+  <div class="border-b border-gray-200 mb-6">
+    <nav class="flex gap-6">
       <%= link_to "Daily Volume", reports_daily_volume_path,
-        class: "px-3 py-1.5 text-sm font-medium rounded-md bg-gray-100 text-gray-700 hover:bg-gray-200" %>
+        class: "pb-3 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 transition-colors" %>
       <%= link_to "Time to Decision", reports_time_to_decision_path,
-        class: "px-3 py-1.5 text-sm font-medium rounded-md bg-gray-900 text-white" %>
+        class: "pb-3 text-sm font-medium border-b-2 border-indigo-500 text-indigo-600" %>
+    </nav>
+  </div>
+
+  <%# Summary Stats %>
+  <% total_resolved = @weekly_stats.sum { |r| r[:count] } %>
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+    <div class="bg-white border border-gray-200 rounded-lg px-5 py-4 flex items-center gap-3">
+      <div class="h-9 w-9 bg-indigo-50 rounded-lg flex items-center justify-center shrink-0">
+        <svg class="h-5 w-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      </div>
+      <div>
+        <p class="text-sm text-gray-500">Total Resolved</p>
+        <p class="text-xl font-bold text-gray-900"><%= total_resolved %></p>
+      </div>
     </div>
+    <% if @weekly_stats.any? %>
+      <% latest = @weekly_stats.last %>
+      <div class="bg-white border border-gray-200 rounded-lg px-5 py-4 flex items-center gap-3">
+        <div class="h-9 w-9 bg-blue-50 rounded-lg flex items-center justify-center shrink-0">
+          <svg class="h-5 w-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <div>
+          <p class="text-sm text-gray-500">Latest p50</p>
+          <p class="text-xl font-bold text-gray-900"><%= latest[:p50].round(1) %>h</p>
+        </div>
+      </div>
+      <div class="bg-white border border-gray-200 rounded-lg px-5 py-4 flex items-center gap-3">
+        <div class="h-9 w-9 bg-amber-50 rounded-lg flex items-center justify-center shrink-0">
+          <svg class="h-5 w-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6" />
+          </svg>
+        </div>
+        <div>
+          <p class="text-sm text-gray-500">Latest p90</p>
+          <p class="text-xl font-bold text-gray-900"><%= latest[:p90].round(1) %>h</p>
+        </div>
+      </div>
+    <% end %>
   </div>
 
   <%# Chart %>
-  <div class="bg-white shadow rounded-lg p-6 mb-6">
+  <div class="bg-white border border-gray-200 rounded-lg p-6 mb-6">
     <h2 class="text-lg font-semibold text-gray-900 mb-4">Resolution Time (hours) — p50 vs p90 by Week</h2>
     <% if @p50_data.any? %>
       <%= line_chart [
@@ -25,29 +71,29 @@
   </div>
 
   <%# Table %>
-  <div class="bg-white shadow rounded-lg overflow-hidden">
+  <div class="bg-white border border-gray-200 rounded-lg overflow-hidden">
     <table class="min-w-full divide-y divide-gray-200">
-      <thead class="bg-gray-50">
+      <thead class="bg-gray-50/80">
         <tr>
-          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Week of</th>
-          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Resolved</th>
-          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">p50 (hours)</th>
-          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">p90 (hours)</th>
+          <th class="px-6 py-3.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Week of</th>
+          <th class="px-6 py-3.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Resolved</th>
+          <th class="px-6 py-3.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">p50 (hours)</th>
+          <th class="px-6 py-3.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">p90 (hours)</th>
         </tr>
       </thead>
-      <tbody class="bg-white divide-y divide-gray-200">
+      <tbody class="bg-white divide-y divide-gray-100">
         <% @weekly_stats.reverse_each do |row| %>
-          <tr class="hover:bg-gray-50">
+          <tr class="hover:bg-gray-50/50 transition-colors">
             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900"><%= row[:week].strftime("%b %d, %Y") %></td>
-            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900"><%= row[:count] %></td>
-            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900"><%= row[:p50].round(1) %></td>
-            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900"><%= row[:p90].round(1) %></td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900"><%= row[:count] %></td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900"><%= row[:p50].round(1) %></td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900"><%= row[:p90].round(1) %></td>
           </tr>
         <% end %>
 
         <% if @weekly_stats.empty? %>
           <tr>
-            <td colspan="4" class="px-6 py-8 text-center text-sm text-gray-500">
+            <td colspan="4" class="px-6 py-12 text-center text-sm text-gray-500">
               No resolved disputes found in this period.
             </td>
           </tr>

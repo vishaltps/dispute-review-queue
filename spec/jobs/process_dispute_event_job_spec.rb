@@ -33,7 +33,7 @@ RSpec.describe ProcessDisputeEventJob, type: :job do
   end
 
   it "marks event as failed on error and re-raises" do
-    allow(DisputeEventProcessor).to receive(:new).and_raise(StandardError, "boom")
+    allow(Webhooks::EventRouter).to receive(:new).and_raise(StandardError, "boom")
 
     expect {
       described_class.perform_now(webhook_event.id)

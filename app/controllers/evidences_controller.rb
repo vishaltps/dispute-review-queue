@@ -7,18 +7,16 @@ class EvidencesController < ApplicationController
   end
 
   def create
-    @evidence = @dispute.evidences.new(evidence_params)
+    result = Disputes::AddEvidenceService.new(
+      @dispute,
+      evidence_params: evidence_params,
+      actor: Current.user.email_address
+    ).call
 
-    if @evidence.save
-      CaseAction.create!(
-        dispute: @dispute,
-        actor: Current.user.email_address,
-        action: "evidence_added",
-        note: "Added #{@evidence.kind.titleize}",
-        details: { evidence_id: @evidence.id, kind: @evidence.kind }
-      )
-      redirect_to @dispute, notice: "Evidence added successfully"
+    if result.success?
+      redirect_to @dispute, notice: result.message
     else
+      @evidence = result.evidence
       render :new, status: :unprocessable_entity
     end
   end

@@ -1,7 +1,7 @@
 require "rails_helper"
 
-RSpec.describe DisputeEventProcessor do
-  describe "#process" do
+RSpec.describe Webhooks::EventRouter do
+  describe "#call" do
     let!(:charge) { create(:charge, external_id: "ch_789") }
 
     context "dispute.opened event" do
@@ -21,7 +21,7 @@ RSpec.describe DisputeEventProcessor do
 
       it "creates a new dispute" do
         expect {
-          described_class.new(webhook_event).process
+          described_class.new(webhook_event).call
         }.to change(Dispute, :count).by(1)
       end
 
@@ -30,18 +30,18 @@ RSpec.describe DisputeEventProcessor do
         webhook_event.payload["amount"] = 10000
 
         expect {
-          described_class.new(webhook_event).process
+          described_class.new(webhook_event).call
         }.to change(Charge, :count).by(1)
       end
 
       it "creates an audit trail entry" do
         expect {
-          described_class.new(webhook_event).process
+          described_class.new(webhook_event).call
         }.to change(CaseAction, :count).by(1)
       end
 
       it "marks webhook_event as processed" do
-        described_class.new(webhook_event).process
+        described_class.new(webhook_event).call
         expect(webhook_event.reload.status).to eq("processed")
       end
     end
@@ -64,7 +64,7 @@ RSpec.describe DisputeEventProcessor do
       end
 
       it "updates dispute status" do
-        described_class.new(webhook_event).process
+        described_class.new(webhook_event).call
         expect(dispute.reload.status).to eq("needs_evidence")
       end
 
@@ -82,7 +82,7 @@ RSpec.describe DisputeEventProcessor do
           })
 
         dispute.update!(updated_at: Time.current)
-        described_class.new(old_event).process
+        described_class.new(old_event).call
         expect(old_event.reload.status).to eq("skipped")
       end
     end
@@ -106,10 +106,26 @@ RSpec.describe DisputeEventProcessor do
       end
 
       it "closes the dispute with outcome" do
-        described_class.new(webhook_event).process
+        described_class.new(webhook_event).call
         dispute.reload
         expect(dispute.status).to eq("won")
         expect(dispute.closed_at).not_to be_nil
+      end
+    end
+
+    context "unknown event type" do
+      let(:webhook_event) do
+        create(:webhook_event,
+          external_id: "evt_unknown",
+          event_type: "dispute.something_else",
+          occurred_at: Time.current,
+          payload: { dispute_external_id: "dp_456" })
+      end
+
+      it "marks the event as failed" do
+        described_class.new(webhook_event).call
+        expect(webhook_event.reload.status).to eq("failed")
+        expect(webhook_event.error_message).to include("Unknown event type")
       end
     end
   end

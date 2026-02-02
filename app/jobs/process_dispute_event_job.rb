@@ -6,7 +6,7 @@ class ProcessDisputeEventJob < ApplicationJob
     webhook_event = WebhookEvent.find(webhook_event_id)
     return if webhook_event.status == "processed"
 
-    DisputeEventProcessor.new(webhook_event).process
+    Webhooks::EventRouter.new(webhook_event).call
   rescue StandardError => e
     webhook_event&.mark_failed!(e.message)
     raise
